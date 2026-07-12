@@ -1,11 +1,18 @@
-const express = require('express')
+const express = require("express");
+const {dbConnect} = require('./config/dbConfig')
 
-const app = express()
+const app = express();
 
-app.use('/',(req,res)=>{
-    res.send('<h1>connected to node js</h1>')
-})
-
-app.listen(3000,()=>{
-    console.log('server is connected')
-})
+const serverStart = async()=>{
+    try{
+        await dbConnect()
+        app.listen(3000,()=>{
+            console.log('server Started...')
+        })
+    }
+    catch(err){
+        console.log(err)
+        process.exit(1)
+    }
+}
+serverStart()
