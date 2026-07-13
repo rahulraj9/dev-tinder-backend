@@ -2,14 +2,27 @@ const express = require("express");
 const { dbConnect } = require("./config/dbConfig");
 
 const { User } = require("./models/user.model");
-
+const {
+  validateSignUpData,
+  validateSignInData,
+} = require("./utils/validation");
+const bcrypt = require("bcrypt");
 const app = express();
 
 app.use(express.json());
 
-app.post("/post", async (req, res) => {
+app.post("/signUp", async (req, res) => {
   try {
-    const user = new User(req.body);
+    validateSignUpData(req);
+    const { password, firstName, lastName, emailId } = req.body;
+    const hashPassword = await bcrypt.hash(password, 10);
+    const data = {
+      firstName,
+      lastName,
+      emailId,
+      password: hashPassword,
+    };
+    const user = new User(data);
     await user.save();
     res.status(201).send({
       message: "saved Sucessfully",
@@ -20,12 +33,31 @@ app.post("/post", async (req, res) => {
     });
   }
 });
+
+app.post("/login", async (req, res) => {
+  try {
+    validateSignInData(req);
+    const { emailId, password } = req.body;
+    const user = await User.findOne({ emailId });
+    if (!user) throw new Error("Invalid user");
+    const checkPassword = await bcrypt.compare(password, user?.password);
+    if (checkPassword) res.status(200).send({
+        message:"Login Sucessfully"
+    });
+    res.status(401).send({
+      message: "Invalid cred",
+    });
+  } catch (error) {
+    res.status(400).send({
+      message: "Something went Wrong " + error.message,
+    });
+  }
+});
+
 app.get("/user", async (req, res) => {
   try {
     const { emailId } = req.body;
-    console.log(emailId);
     const user = await User.find({ emailId: emailId });
-    console.log(user.length);
     if (user.length <= 0) res.status(404).send({ message: "email not found" });
     res.status(200).send({
       message: "fetch data sucessfully",
@@ -50,32 +82,15 @@ app.get("/feed", async (req, res) => {
     });
   }
 });
-app.delete("/user/:id", async (req, res) => {
-  try {
-    const { id } = req.params;
-    console.log(id);
-    const user = await User.findByIdAndDelete(id);
-    if (!user) {
-      res.status(404).send({
-        message: "No user found with given id::" + id,
-      });
-    }
-    res.status(200).send({
-      message: "sucessfully deleted",
-      data: user,
-    });
-  } catch (error) {
-    res.status(400).send({
-      message: "Something went wrong " + error.message,
-    });
-  }
-});
 app.patch("/user/:id", async (req, res) => {
   const { id } = req.params;
   const data = req.body;
   const ALLOWED_UPDATE = ["skills", "about", "age", "photoUrl", "gender"];
-  const isUpdateAllowed = Object.keys(data).every((k)=>ALLOWED_UPDATE.includes(k))
-  if(!isUpdateAllowed) res.status(400).send({message:"Update are not allowed"})
+  const isUpdateAllowed = Object.keys(data).every((k) =>
+    ALLOWED_UPDATE.includes(k),
+  );
+  if (!isUpdateAllowed)
+    res.status(400).send({ message: "Update are not allowed" });
   try {
     const user = await User.findByIdAndUpdate({ _id: id }, data, {
       returnDocument: "after",
@@ -85,6 +100,25 @@ app.patch("/user/:id", async (req, res) => {
       res.status(404).send({ message: "Failed to update for userId::" + id });
     res.status(200).send({
       message: "update sucessfully",
+      data: user,
+    });
+  } catch (error) {
+    res.status(400).send({
+      message: "Something went wrong " + error.message,
+    });
+  }
+});
+app.delete("/user/:id", async (req, res) => {
+  try {
+    const { id } = req.params;
+    const user = await User.findByIdAndDelete(id);
+    if (!user) {
+      res.status(404).send({
+        message: "No user found with given id::" + id,
+      });
+    }
+    res.status(200).send({
+      message: "sucessfully deleted",
       data: user,
     });
   } catch (error) {
