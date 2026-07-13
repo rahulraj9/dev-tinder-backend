@@ -1,18 +1,102 @@
 const express = require("express");
-const {dbConnect} = require('./config/dbConfig')
+const { dbConnect } = require("./config/dbConfig");
+
+const { User } = require("./models/user.model");
 
 const app = express();
 
-const serverStart = async()=>{
-    try{
-        await dbConnect()
-        app.listen(3000,()=>{
-            console.log('server Started...')
-        })
+app.use(express.json());
+
+app.post("/post", async (req, res) => {
+  try {
+    const user = new User(req.body);
+    await user.save();
+    res.status(201).send({
+      message: "saved Sucessfully",
+    });
+  } catch (error) {
+    res.status(400).send({
+      message: "something went wrong" + error.message,
+    });
+  }
+});
+app.get("/user", async (req, res) => {
+  try {
+    const { emailId } = req.body;
+    console.log(emailId);
+    const user = await User.find({ emailId: emailId });
+    console.log(user.length);
+    if (user.length <= 0) res.status(404).send({ message: "email not found" });
+    res.status(200).send({
+      message: "fetch data sucessfully",
+      data: user,
+    });
+  } catch (error) {
+    res.status(400).send({
+      message: "something went Wrong " + error.message,
+    });
+  }
+});
+app.get("/feed", async (req, res) => {
+  try {
+    const user = await User.find({});
+    res.status(200).send({
+      message: "fetch data sucessfully",
+      data: user,
+    });
+  } catch (error) {
+    res.status(400).send({
+      message: "something went wrong " + error.message,
+    });
+  }
+});
+app.delete("/user/:id", async (req, res) => {
+  try {
+    const { id } = req.params;
+    console.log(id);
+    const user = await User.findByIdAndDelete(id);
+    if (!user) {
+      res.status(404).send({
+        message: "No user found with given id::" + id,
+      });
     }
-    catch(err){
-        console.log(err)
-        process.exit(1)
-    }
-}
-serverStart()
+    res.status(200).send({
+      message: "sucessfully deleted",
+      data: user,
+    });
+  } catch (error) {
+    res.status(400).send({
+      message: "Something went wrong " + error.message,
+    });
+  }
+});
+app.patch("/user/:id", async (req, res) => {
+  try {
+    const { id } = req.params;
+    const data = req.body;
+    const user = await User.findByIdAndUpdate({ _id:id}, data,{returnDocument:'after'});
+    if (!user)
+      res.status(404).send({ message: "Failed to update for userId::" + id });
+    res.status(200).send({
+      message: "update sucessfully",
+      data:user
+    });
+  } catch (error) {
+    res.status(400).send({
+      message: "Something went wrong " + error.message,
+    });
+  }
+});
+
+const serverStart = async () => {
+  try {
+    await dbConnect();
+    app.listen(3000, () => {
+      console.log("server Started...");
+    });
+  } catch (err) {
+    console.log(err);
+    process.exit(1);
+  }
+};
+serverStart();
