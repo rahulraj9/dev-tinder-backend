@@ -2,6 +2,8 @@ const mongoose = require("mongoose");
 
 const { Schema } = mongoose;
 
+const validator = require('validator')
+
 const userSchema = new Schema({
   firstName: {
     type: String,
@@ -17,11 +19,17 @@ const userSchema = new Schema({
     required: true,
     unique: true,
     lowerCase: true,
-    trim:true
+    trim:true,
+    validate(value){
+      if(!validator.isEmail(value)) throw new Error("Invalid Email Address")
+    }
   },
   password: {
     type: String,
     required: true,
+     validate(value){
+      if(!validator.isStrongPassword(value)) throw new Error("Password is not strong")
+    }
   },
   age: {
     type: Number,

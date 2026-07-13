@@ -71,15 +71,21 @@ app.delete("/user/:id", async (req, res) => {
   }
 });
 app.patch("/user/:id", async (req, res) => {
+  const { id } = req.params;
+  const data = req.body;
+  const ALLOWED_UPDATE = ["skills", "about", "age", "photoUrl", "gender"];
+  const isUpdateAllowed = Object.keys(data).every((k)=>ALLOWED_UPDATE.includes(k))
+  if(!isUpdateAllowed) res.status(400).send({message:"Update are not allowed"})
   try {
-    const { id } = req.params;
-    const data = req.body;
-    const user = await User.findByIdAndUpdate({ _id:id}, data,{returnDocument:'after',runValidators:true});
+    const user = await User.findByIdAndUpdate({ _id: id }, data, {
+      returnDocument: "after",
+      runValidators: true,
+    });
     if (!user)
       res.status(404).send({ message: "Failed to update for userId::" + id });
     res.status(200).send({
       message: "update sucessfully",
-      data:user
+      data: user,
     });
   } catch (error) {
     res.status(400).send({
