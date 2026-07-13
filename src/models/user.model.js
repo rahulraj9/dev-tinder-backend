@@ -5,23 +5,54 @@ const { Schema } = mongoose;
 const userSchema = new Schema({
   firstName: {
     type: String,
+    required: true,
+    minLength: 4,
+    maxLength:25
   },
   lastName: {
     type: String,
   },
   emailId: {
     type: String,
+    required: true,
+    unique: true,
+    lowerCase: true,
+    trim:true
   },
   password: {
     type: String,
+    required: true,
   },
   age: {
     type: Number,
+    min: 18,
+    max:35
   },
   gender: {
     type: String,
+    validate(value){
+      if(!["male","female","others"].includes(value)){
+        throw new Error("Gender Data is not valid")
+      }
+    }
   },
-});
-const User = mongoose.model("User",userSchema)
+  photoUrl:{
+    type: String,
+    default:'https://www.bing.com/th/id/OIP.cN620h43KlX8Sa15ZIsJfQHaHa?w=193&h=193&c=8&rs=1&qlt=90&o=6&dpr=1.3&pid=ImgAns&rm=2'
+  },
+  about:{
+    type:String,
+    maxLength: 500,
+    default:"This is a default about of user"
+  },
+  skills:{
+    type:[String]
+  }
 
-module.exports = {User}
+},{
+  timestamps:true
+});
+
+const User = mongoose.model("User", userSchema);
+
+module.exports = { User };
