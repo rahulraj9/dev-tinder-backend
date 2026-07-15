@@ -61,6 +61,7 @@ const userSchema = new Schema({
   timestamps:true
 });
 
+userSchema
 const User = mongoose.model("User", userSchema);
 
 module.exports = { User };

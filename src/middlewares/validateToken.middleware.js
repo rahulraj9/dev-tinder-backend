@@ -1,10 +1,6 @@
 const jwt = require("jsonwebtoken");
 const { User } = require("../models/user.model");
-const tokenGeneration = (payload) => {
-  const { id } = payload;
-  const token = jwt.sign({ _id: id }, "Dev@tinder004$", { expiresIn: "1d" });
-  return token;
-};
+
 
 const validateToken = async (req, res, next) => {
   try {
@@ -27,4 +23,4 @@ const validateToken = async (req, res, next) => {
   }
 };
 
-module.exports = { tokenGeneration, validateToken };
+module.exports = { validateToken };
