@@ -40,7 +40,7 @@ router.post("/login", validateLoginData, async (req, res) => {
         };
         const token = tokenGeneration(jwtTokenPayload);
         res.cookie("token", token, {
-          expires: new Date(Date.now() + 1 * 36000),
+          expires: new Date(Date.now() + 1 * 3600000),
         });
         return res.status(200).send({
           message: "login sucessfully",
