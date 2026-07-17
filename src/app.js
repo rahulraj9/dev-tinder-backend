@@ -11,6 +11,8 @@ app.use("/auth",require('./routes/auth.routes'))
 
 app.use("/profile",require("./routes/profile.routes"))
 
+app.use("/connection",require("./routes/connectionRequest.route"))
+
 
 const serverStart = async () => {
   try {

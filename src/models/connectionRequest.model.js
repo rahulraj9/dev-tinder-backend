@@ -1,0 +1,28 @@
+const mongoose = require("mongoose")
+
+const {Schema}  = mongoose
+
+
+const connectionRequestSchema = new Schema({
+    toUserId:{
+        type:Schema.Types.ObjectId,
+        required:true 
+    },
+    fromUserId:{
+        type:Schema.Types.ObjectId,
+        required:true
+    },
+    status:{
+        type:String,
+        enum:{
+            values:["ignored","intrested","accepted","rejected"],
+            message:`{VALUE} is of incorrect status type`
+        }
+    }
+
+},{timestamps:true})
+
+
+const ConnectionRequest = mongoose.model("ConnectionRequest",connectionRequestSchema)
+
+module.exports = {ConnectionRequest}

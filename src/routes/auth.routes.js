@@ -11,13 +11,14 @@ const { tokenGeneration } = require("../utils/tokenGeneration");
 
 router.post("/sign-up", validateSignUpData, async (req, res) => {
   try {
-    const { firstName, lastName, emailId, password, age } = req.body;
+    const { firstName, lastName, emailId, password, age, gender } = req.body;
     const hashPassword = await bcrypt.hash(password, 10);
     const userPayload = {
       firstName,
       lastName,
       emailId,
       age,
+      gender,
       password: hashPassword,
     };
     const user = await User.create(userPayload);

@@ -9,8 +9,8 @@ const validateSignUpData = (req, res, next) => {
     else if (firstName.length < 4 || firstName.length > 25)
       throw new Error("First name length should be between 4-25");
 
-    else if (validator.isStrongPassword(password))
-      throw new Error("Password Length must be 8 Character");
+    // else if (validator.isStrongPassword(password))
+    //   throw new Error("Password Length must be 8 Character");
 
     else if (!validator.isEmail(emailId)) throw new Error("Email is not Valid");
 
