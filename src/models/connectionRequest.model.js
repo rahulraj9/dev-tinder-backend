@@ -22,7 +22,8 @@ const connectionRequestSchema = new Schema({
 
 },{timestamps:true})
 
-
+//indexing on mongodb
+connectionRequestSchema.index({fromUserId:1 , toUserId:1})
 const ConnectionRequest = mongoose.model("ConnectionRequest",connectionRequestSchema)
 
 module.exports = {ConnectionRequest}
