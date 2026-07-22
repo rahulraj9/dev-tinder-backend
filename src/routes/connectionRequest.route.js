@@ -61,7 +61,7 @@ router.post("/send/:status/:toUserId", validateToken, async (req, res) => {
   }
 });
 
-router.post("/review/:status/:requestID", validateToken, async (req, res) => {
+router.patch("/review/:status/:requestID", validateToken, async (req, res) => {
   try {
     const { requestID, status } = req.params;
     const loggedInUser = req.user;
@@ -78,7 +78,7 @@ router.post("/review/:status/:requestID", validateToken, async (req, res) => {
         toUserId: loggedInUser.id ,
     });
     if (!connectionRequest) {
-      return res.status(400).send({
+      return res.status(404).send({
         message: "connection request not found",
       });
     }

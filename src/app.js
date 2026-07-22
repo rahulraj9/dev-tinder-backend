@@ -7,11 +7,13 @@ const app = express();
 app.use(express.json());
 app.use(cookieParser());
 
-app.use("/auth",require('./routes/auth.routes'))
+app.use("/auth",require("./routes/auth.routes"))
 
 app.use("/profile",require("./routes/profile.routes"))
 
 app.use("/connection",require("./routes/connectionRequest.route"))
+
+app.use("/user",require("./routes/user.routes"))
 
 
 const serverStart = async () => {
