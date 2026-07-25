@@ -8,7 +8,7 @@ router.get("/requests/received", validateToken, async (req, res) => {
     const loggedInUser = req.user;
     const allRequest = await ConnectionRequest.find({
       toUserId: loggedInUser.id,
-      status: "intrested",
+      status: "interested",
     }).populate("fromUserId", [
       "firstName",
       "lastName",

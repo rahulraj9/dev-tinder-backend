@@ -17,7 +17,7 @@ const connectionRequestSchema = new Schema({
     status:{
         type:String,
         enum:{
-            values:["ignored","intrested","accepted","rejected"],
+            values:["ignored","interested","accepted","rejected"],
             message:`{VALUE} is of incorrect status type`
         }
     }
