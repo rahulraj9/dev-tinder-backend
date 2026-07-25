@@ -2,6 +2,7 @@ const express = require("express");
 const { dbConnect } = require("./config/dbConfig");
 
 const cookieParser = require("cookie-parser");
+const { errorMiddleWare } = require("./middlewares/error.middleware");
 const app = express();
 
 app.use(express.json());
@@ -15,6 +16,7 @@ app.use("/connection",require("./routes/connectionRequest.route"))
 
 app.use("/user",require("./routes/user.routes"))
 
+app.use(errorMiddleWare)
 
 const serverStart = async () => {
   try {

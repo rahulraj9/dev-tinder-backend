@@ -8,8 +8,9 @@ const {
 const bcrypt = require("bcrypt");
 const { User } = require("../models/user.model");
 const { tokenGeneration } = require("../utils/tokenGeneration");
+const { ApiError } = require("../utils/ApiError");
 
-router.post("/sign-up", validateSignUpData, async (req, res) => {
+router.post("/sign-up", validateSignUpData, async (req, res, next) => {
   try {
     const { firstName, lastName, emailId, password, age, gender } = req.body;
     const hashPassword = await bcrypt.hash(password, 10);
@@ -22,14 +23,13 @@ router.post("/sign-up", validateSignUpData, async (req, res) => {
       password: hashPassword,
     };
     const user = await User.create(userPayload);
-    console.log("user", user);
     res.status(200).send({ message: "user created sucessfully" });
   } catch (error) {
-    res.status(400).send({ message: "Something went wrong " + error.message });
+    return next(new ApiError(400, error.message));
   }
 });
 
-router.post("/login", validateLoginData, async (req, res) => {
+router.post("/login", validateLoginData, async (req, res, next) => {
   try {
     const { password, emailId } = req.body;
     const user = await User.findOne({ emailId: emailId });
@@ -48,24 +48,22 @@ router.post("/login", validateLoginData, async (req, res) => {
           data: user,
         });
       } else {
-        return res.status(401).send({ message: "Unauthorized User" });
+        return next(new ApiError(401, "Unauthorized User"));
       }
     } else {
-      return res.status(401).send({ message: "Unauthorized User" });
+      return next(new ApiError(401, "Unauthorized User"));
     }
   } catch (error) {
-    return res
-      .status(400)
-      .send({ message: "Something went Wrong " + error.message });
+    return next(new ApiError(400, error.message));
   }
 });
 
-router.get("/logout", async (req, res) => {
+router.get("/logout", async (req, res, next) => {
   try {
     res.clearCookie("token");
     return res.status(200).send({ message: "Logout sucessfully" });
   } catch (error) {
-    return res.status(400).send({ message: "Something went Wrong " + error.message });
+    return next(new ApiError(400, error.message));
   }
 });
 module.exports = router;
